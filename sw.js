@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mia-pwa-shell-v2';
+const CACHE_NAME = 'mia-pwa-shell-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -28,9 +28,30 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isHtmlOrNav = event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html');
+
+  // Network-First untuk halaman HTML supaya sentiasa dapat versi terkini
+  if (isHtmlOrNav) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Stale-while-revalidate untuk ikon/manifest
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
+      const net = fetch(event.request)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
@@ -39,7 +60,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => cached);
-      return cached || networkFetch;
+      return cached || net;
     })
   );
 });

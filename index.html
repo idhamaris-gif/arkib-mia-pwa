@@ -1360,7 +1360,16 @@
 
       document.addEventListener('DOMContentLoaded', function () {
         if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
+          var swReloaded = false;
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (!swReloaded) {
+              swReloaded = true;
+              window.location.reload();
+            }
+          });
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+            if (reg && reg.update) reg.update();
+          }).catch(function () {});
         }
 
         window.addEventListener('beforeinstallprompt', function (e) {
