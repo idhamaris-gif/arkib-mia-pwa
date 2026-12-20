@@ -461,7 +461,7 @@
       background: #FFFFFF;
     }
 
-    /* Dock Navigasi Bawah Dengan Butang '+' Terapung */
+    /* Dock Navigasi Bawah 3 Tab + Butang Apung '+' */
     .bottom-dock {
       position: fixed;
       bottom: 0;
@@ -474,9 +474,9 @@
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 6px 8px calc(8px + var(--safe-bottom)) 8px;
+      padding: 6px 12px calc(8px + var(--safe-bottom)) 12px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       align-items: center;
     }
 
@@ -492,7 +492,7 @@
       border: 0;
       background: transparent;
       color: var(--text-soft);
-      font-size: 0.67rem;
+      font-size: 0.7rem;
       font-weight: 600;
       display: flex;
       flex-direction: column;
@@ -502,23 +502,32 @@
       padding: 4px 0;
     }
 
-    .dock-btn i { font-size: 1.18rem; }
+    .dock-btn i { font-size: 1.2rem; }
     .dock-btn.active { color: #FFFFFF; }
 
     .dock-fab {
-      width: 52px;
-      height: 52px;
-      margin: -22px auto 0 auto;
+      position: fixed;
+      right: max(16px, calc(50% - 204px));
+      bottom: calc(70px + var(--safe-bottom));
+      z-index: 55;
+      width: 54px;
+      height: 54px;
       border-radius: 999px;
-      border: 3px solid var(--phone-bg);
+      border: 2px solid rgba(255, 255, 255, 0.25);
       background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
       color: #FFFFFF;
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 10px 24px var(--accent-glow);
+      box-shadow: 0 12px 26px var(--accent-glow);
+    }
+
+    @media (min-width: 520px) {
+      .dock-fab {
+        bottom: calc(84px + var(--safe-bottom));
+      }
     }
 
     /* Lembaran Bawah (Bottom Sheet Modal) */
@@ -651,6 +660,9 @@
           <button id="btnRefreshMobile" type="button" class="icon-btn" title="Segar Semula Data">
             <i class="bi bi-arrow-clockwise"></i>
           </button>
+          <button id="btnLockTop" type="button" class="icon-btn" title="Kunci Aplikasi">
+            <i class="bi bi-lock-fill"></i>
+          </button>
         </div>
       </header>
 
@@ -720,49 +732,14 @@
         </div>
         <div id="mobileAppsFeed" style="display:flex;flex-direction:column;gap:12px;"></div>
       </main>
-
-      <!-- TAB 4: TETAPAN PWA -->
-      <main id="pane-settings" class="view-pane">
-        <div class="glass-box" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="font-size:0.9rem;font-weight:800;"><i class="bi bi-phone-fill me-1"></i> Pasang Sebagai Aplikasi Telefon</div>
-          <div style="font-size:0.76rem;color:var(--text-soft);line-height:1.45;">
-            <strong>Android (Chrome):</strong> Tekan butang di bawah atau menu ⋮ &rarr; <em>Install App</em>.<br />
-            <strong>iPhone (Safari):</strong> Tekan ikon <em>Share</em> (kotak anak panah atas) &rarr; <em>Add to Home Screen</em>.
-          </div>
-          <button id="btnInstallPwaCard" type="button" class="btn-primary-mia" style="width:100%;">
-            <i class="bi bi-plus-square-fill"></i> Pasang ke Skrin Utama
-          </button>
-        </div>
-
-        <div class="glass-box" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="font-size:0.9rem;font-weight:800;"><i class="bi bi-shield-key-fill me-1"></i> Tukar PIN Akses PWA</div>
-          <form id="changePinForm" style="display:flex;gap:8px;">
-            <input id="newPinInput" type="password" inputmode="numeric" minlength="4" maxlength="12" class="m-input" placeholder="PIN baharu (4-12 aksara)" required />
-            <button type="submit" class="btn-primary-mia" style="flex-shrink:0;">Simpan</button>
-          </form>
-        </div>
-
-        <div class="glass-box" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <strong style="font-size:0.88rem;"><i class="bi bi-person-bounding-box me-1"></i> 5 Foto Wajah Slide</strong>
-            <button id="btnResetPhotos" type="button" class="pill-mini">Asal</button>
-          </div>
-          <div id="photosConfigList" style="display:flex;flex-direction:column;gap:8px;"></div>
-          <button id="btnSavePhotos" type="button" class="btn-primary-mia">Simpan Susunan Foto</button>
-        </div>
-
-        <div class="glass-box" style="display:flex;gap:8px;">
-          <button id="btnClearCacheMobile" type="button" class="btn-secondary-mia" style="flex:1;">
-            <i class="bi bi-arrow-repeat"></i> Segar Cache
-          </button>
-          <button id="btnLockApp" type="button" class="btn-secondary-mia" style="flex:1;border-color:rgba(239,68,68,0.45);color:#FCA5A5;">
-            <i class="bi bi-lock-fill"></i> Kunci App
-          </button>
-        </div>
-      </main>
     </div>
 
-    <!-- Dock Navigasi Bawah Khas Telefon -->
+    <!-- Butang '+' Terapung Untuk Muat Naik Pantas -->
+    <button type="button" class="dock-fab" id="btnOpenUploadSheet" aria-label="Muat naik pantas">
+      <i class="bi bi-plus-lg"></i>
+    </button>
+
+    <!-- Dock Navigasi Bawah Khas Telefon (3 Tab Utama) -->
     <nav class="bottom-dock" aria-label="Navigasi telefon">
       <button type="button" class="dock-btn active" data-tab="home">
         <i class="bi bi-house-door-fill"></i><span>Utama</span>
@@ -770,14 +747,8 @@
       <button type="button" class="dock-btn" data-tab="archive">
         <i class="bi bi-folder2-open"></i><span>Arkib</span>
       </button>
-      <button type="button" class="dock-fab" id="btnOpenUploadSheet" aria-label="Muat naik pantas">
-        <i class="bi bi-plus-lg"></i>
-      </button>
       <button type="button" class="dock-btn" data-tab="apps">
         <i class="bi bi-grid-3x3-gap-fill"></i><span>Hab App</span>
-      </button>
-      <button type="button" class="dock-btn" data-tab="settings">
-        <i class="bi bi-sliders"></i><span>Tetapan</span>
       </button>
     </nav>
   </div>
@@ -1114,8 +1085,44 @@
         if (tab === 'home') renderHome();
         if (tab === 'archive') renderArchive();
         if (tab === 'apps') renderApps();
-        if (tab === 'settings') renderSettings();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      var lastRekodSig = '';
+      var lastAppsSig = '';
+      var isBgSyncing = false;
+
+      function applySyncedData(d, isSilentPoll) {
+        var nextRekod = Array.isArray(d.rekod) ? d.rekod : [];
+        var nextApps = (Array.isArray(d.apps) && d.apps.length) ? d.apps : DEMO_APPS.slice();
+        var rSig = JSON.stringify(nextRekod);
+        var aSig = JSON.stringify(nextApps);
+        var rChanged = rSig !== lastRekodSig;
+        var aChanged = aSig !== lastAppsSig;
+
+        state.rekod = nextRekod;
+        state.apps = nextApps;
+        lastRekodSig = rSig;
+        lastAppsSig = aSig;
+
+        $('topSubStatus').textContent = (state.isDemo ? 'Mod Demo • ' : '') + state.rekod.length + ' Rekod • PWA';
+        $('quickAppCount').textContent = state.apps.filter(function (a) { return a.aktif !== false; }).length + ' Aplikasi';
+
+        if (!isSilentPoll) {
+          renderHero();
+          if (state.tab === 'home') renderHome();
+          if (state.tab === 'archive') renderArchive();
+          if (state.tab === 'apps') renderApps();
+          return;
+        }
+
+        if (rChanged || aChanged) {
+          renderHero();
+          if (state.tab === 'home' && rChanged) renderHome();
+          if (state.tab === 'archive' && rChanged) renderArchive();
+          if (state.tab === 'apps' && aChanged) renderApps();
+          toast('Dikemaskini secara automatik daripada Sheet / Drive!');
+        }
       }
 
       function renderAll() {
@@ -1125,7 +1132,6 @@
         if (state.tab === 'home') renderHome();
         if (state.tab === 'archive') renderArchive();
         if (state.tab === 'apps') renderApps();
-        if (state.tab === 'settings') renderSettings();
       }
 
       function renderRecordCard(r) {
@@ -1262,16 +1268,6 @@
         });
       }
 
-      function renderSettings() {
-        $('photosConfigList').innerHTML = SLIDE_ORDER.map(function (k, i) {
-          var u = safeUrl(state.slidePhotos[k]) || DEFAULT_SLIDE_PHOTOS[k];
-          return '<div style="display:flex;align-items:center;gap:8px;">' +
-            '<img src="' + esc(u) + '" style="width:36px;height:36px;border-radius:10px;object-fit:cover;object-position:top center;flex-shrink:0;" />' +
-            '<input type="url" class="m-input" data-photo-key="' + esc(k) + '" value="' + esc(u) + '" placeholder="Slide ' + (i + 1) + ': ' + esc(k) + '" style="padding:7px 10px;font-size:0.76rem;" />' +
-          '</div>';
-        }).join('');
-      }
-
       function openViewer(title, meta, frameUrl, extUrl) {
         $('viewerTitle').textContent = title || 'Pratonton';
         $('viewerMeta').textContent = meta || '';
@@ -1333,20 +1329,32 @@
          ================================================================== */
       async function unlockWithPin(pin, silent) {
         try {
-          var res = await callGasApi('init', { forceRefresh: false }, pin);
+          var res = await callGasApi('init', { forceRefresh: true }, pin);
           state.pin = pin;
           state.isDemo = false;
           if ($('rememberPinChk').checked) localStorage.setItem('mia_pwa_pin', pin);
           else localStorage.removeItem('mia_pwa_pin');
-          var d = res.data || {};
-          state.rekod = Array.isArray(d.rekod) ? d.rekod : [];
-          state.apps = (Array.isArray(d.apps) && d.apps.length) ? d.apps : DEMO_APPS.slice();
           $('pinGate').style.display = 'none';
-          renderAll();
+          applySyncedData(res.data || {}, false);
           if (!silent) toast('Arkib MIA dibuka!');
         } catch (e) {
           if (!silent) toast(e.message || 'PIN tidak sah.');
           $('pinGate').style.display = 'flex';
+        }
+      }
+
+      async function silentPollSync(forceDriveSync) {
+        if (state.isDemo || !state.pin || isBgSyncing) return;
+        if ($('pinGate').style.display !== 'none') return;
+        if ($('uploadSheetBackdrop').classList.contains('open')) return;
+        isBgSyncing = true;
+        try {
+          var res = await callGasApi('init', { forceRefresh: !!forceDriveSync });
+          applySyncedData(res.data || {}, true);
+        } catch (e) {
+          // Senyap semasa polling latar belakang
+        } finally {
+          isBgSyncing = false;
         }
       }
 
@@ -1370,7 +1378,6 @@
           }
         }
         $('btnInstallTop').addEventListener('click', triggerInstall);
-        $('btnInstallPwaCard').addEventListener('click', triggerInstall);
 
         $('pinForm').addEventListener('submit', function (e) {
           e.preventDefault();
@@ -1379,10 +1386,8 @@
 
         $('btnDemoMode').addEventListener('click', function () {
           state.isDemo = true;
-          state.rekod = DEMO_REKOD.slice();
-          state.apps = DEMO_APPS.slice();
           $('pinGate').style.display = 'none';
-          renderAll();
+          applySyncedData({ rekod: DEMO_REKOD.slice(), apps: DEMO_APPS.slice() }, false);
           toast('Mod Pratonton Demo aktif.');
         });
 
@@ -1430,12 +1435,16 @@
           if (state.isDemo) { toast('Mod demo disegar semula.'); return; }
           try {
             var res = await callGasApi('init', { forceRefresh: true });
-            var d = res.data || {};
-            state.rekod = Array.isArray(d.rekod) ? d.rekod : [];
-            state.apps = (Array.isArray(d.apps) && d.apps.length) ? d.apps : DEMO_APPS.slice();
-            renderAll();
-            toast('Data terkini dimuatkan!');
+            applySyncedData(res.data || {}, false);
+            toast('Data & Drive terkini dimuatkan!');
           } catch (e) { toast(e.message); }
+        });
+
+        $('btnLockTop').addEventListener('click', function () {
+          localStorage.removeItem('mia_pwa_pin');
+          state.pin = '';
+          $('pinInput').value = '';
+          $('pinGate').style.display = 'flex';
         });
 
         // Sheet Muat Naik
@@ -1484,13 +1493,14 @@
           btn.textContent = 'Menyimpan ke Drive...';
           try {
             var res = await callGasApi('uploadRecord', payload);
-            if (res.data && Array.isArray(res.data.rekod)) state.rekod = res.data.rekod;
+            if (res.data && Array.isArray(res.data.rekod)) {
+              applySyncedData({ rekod: res.data.rekod, apps: state.apps }, false);
+            }
             $('upTajuk').value = '';
             $('upCatatan').value = '';
             state.selectedUpload = null;
             $('chosenFilePreview').style.display = 'none';
             $('uploadSheetBackdrop').classList.remove('open');
-            renderAll();
             toast('Fail berjaya disimpan ke Drive!');
           } catch (err) {
             toast(err.message);
@@ -1505,57 +1515,21 @@
           $('viewerSheetBackdrop').classList.remove('open');
         });
 
-        // Tetapan
-        $('changePinForm').addEventListener('submit', async function (e) {
-          e.preventDefault();
-          var np = $('newPinInput').value.trim();
-          if (state.isDemo) { toast('Tukar PIN hanya aktif apabila log masuk API sebenar.'); return; }
-          try {
-            await callGasApi('changePin', { newPin: np });
-            state.pin = np;
-            localStorage.setItem('mia_pwa_pin', np);
-            $('newPinInput').value = '';
-            toast('PIN akses berjaya dikemaskini!');
-          } catch (err) { toast(err.message); }
+        // Auto-segerak automatik setiap 20 saat & apabila kembali ke aplikasi
+        setInterval(function () {
+          if (document.visibilityState === 'visible') {
+            silentPollSync(false);
+          }
+        }, 20000);
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') {
+            silentPollSync(false);
+          }
         });
 
-        $('btnSavePhotos').addEventListener('click', function () {
-          var next = {};
-          document.querySelectorAll('[data-photo-key]').forEach(function (inp) {
-            var v = safeUrl(inp.value);
-            if (v) next[inp.dataset.photoKey] = v;
-          });
-          state.slidePhotos = Object.assign({}, DEFAULT_SLIDE_PHOTOS, next);
-          localStorage.setItem('mia_pwa_photos', JSON.stringify(state.slidePhotos));
-          renderAll();
-          toast('Susunan foto disimpan!');
-        });
-
-        $('btnResetPhotos').addEventListener('click', function () {
-          state.slidePhotos = Object.assign({}, DEFAULT_SLIDE_PHOTOS);
-          localStorage.removeItem('mia_pwa_photos');
-          renderAll();
-          toast('Foto dikembalikan kepada asal.');
-        });
-
-        $('btnClearCacheMobile').addEventListener('click', async function () {
-          if (state.isDemo) return;
-          try {
-            await callGasApi('clearCache', {});
-            var res = await callGasApi('init', { forceRefresh: true });
-            var d = res.data || {};
-            state.rekod = Array.isArray(d.rekod) ? d.rekod : [];
-            state.apps = (Array.isArray(d.apps) && d.apps.length) ? d.apps : DEMO_APPS.slice();
-            renderAll();
-            toast('Cache pelayan dikosongkan & dimuat semula!');
-          } catch (err) { toast(err.message); }
-        });
-
-        $('btnLockApp').addEventListener('click', function () {
-          localStorage.removeItem('mia_pwa_pin');
-          state.pin = '';
-          $('pinInput').value = '';
-          $('pinGate').style.display = 'flex';
+        window.addEventListener('focus', function () {
+          silentPollSync(false);
         });
       });
     })();
