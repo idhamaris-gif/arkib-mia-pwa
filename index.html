@@ -668,17 +668,6 @@
 
       <!-- TAB 1: UTAMA -->
       <main id="pane-home" class="view-pane active">
-        <div class="hero-controls">
-          <div style="display:flex;gap:5px;">
-            <button type="button" class="pill-mini active" data-anim="deck">Susun 3D</button>
-            <button type="button" class="pill-mini" data-anim="fan">Kipas</button>
-            <button type="button" class="pill-mini" data-anim="parallax">Apung</button>
-          </div>
-          <button type="button" class="pill-mini active" id="btnAutoHero">
-            <i class="bi bi-pause-fill" id="autoIcon"></i> <span id="autoText">Auto</span>
-          </button>
-        </div>
-
         <div id="heroStage" class="hero-stage"></div>
         <div id="heroDots" class="dots-row"></div>
 
@@ -1008,6 +997,7 @@
           if (imgEl && imgEl.src !== p) imgEl.src = p;
 
           var offset = (i - state.heroIdx + total) % total;
+          card.style.boxShadow = '0 20px 44px rgba(0, 0, 0, 0.5)';
           if (state.animMode === 'deck') {
             if (offset === 0) { card.style.transform = 'translate3d(0,0,0) scale(1) rotate(0deg)'; card.style.opacity = '1'; card.style.zIndex = '40'; card.style.filter = 'none'; }
             else if (offset === 1) { card.style.transform = 'translate3d(18px,10px,-30px) scale(0.93) rotate(2.5deg)'; card.style.opacity = '0.78'; card.style.zIndex = '30'; card.style.filter = 'brightness(0.8)'; }
@@ -1021,9 +1011,19 @@
             card.style.zIndex = diff === 0 ? '40' : String(30 - Math.abs(diff) * 5);
             card.style.opacity = Math.abs(diff) > 1 ? '0.28' : (diff === 0 ? '1' : '0.72');
             card.style.filter = diff === 0 ? 'none' : 'brightness(0.75)';
+          } else if (state.animMode === 'flip') {
+            if (offset === 0) { card.style.transform = 'perspective(1100px) rotateY(0deg) scale(1)'; card.style.opacity = '1'; card.style.zIndex = '40'; card.style.filter = 'none'; }
+            else if (offset === 1) { card.style.transform = 'perspective(1100px) rotateY(-58deg) translate3d(42px,0,-60px) scale(0.88)'; card.style.opacity = '0.55'; card.style.zIndex = '25'; card.style.filter = 'brightness(0.75)'; }
+            else { card.style.transform = 'perspective(1100px) rotateY(65deg) translate3d(-42px,0,-90px) scale(0.82)'; card.style.opacity = '0'; card.style.zIndex = '10'; }
+          } else if (state.animMode === 'zoom') {
+            if (offset === 0) { card.style.transform = 'translate3d(0,0,0) scale(1.01)'; card.style.opacity = '1'; card.style.zIndex = '40'; card.style.filter = 'none'; card.style.boxShadow = '0 24px 54px ' + SLIDE_THEMES[key].glow; }
+            else if (offset === 1) { card.style.transform = 'translate3d(0,-14px,-70px) scale(0.88)'; card.style.opacity = '0.45'; card.style.zIndex = '25'; card.style.filter = 'blur(1px) brightness(0.72)'; }
+            else { card.style.transform = 'translate3d(0,20px,-110px) scale(0.78)'; card.style.opacity = '0'; card.style.zIndex = '10'; card.style.filter = 'none'; }
           } else {
-            if (offset === 0) { card.style.transform = 'translate3d(0,0,0) scale(1)'; card.style.opacity = '1'; card.style.zIndex = '40'; card.style.filter = 'none'; }
-            else { card.style.transform = 'translate3d(0,12px,-30px) scale(0.95)'; card.style.opacity = '0'; card.style.zIndex = '10'; }
+            // Mod Gelombang Kubik 3D (wave)
+            if (offset === 0) { card.style.transform = 'perspective(1100px) rotateX(0deg) translate3d(0,0,0) scale(1)'; card.style.opacity = '1'; card.style.zIndex = '40'; card.style.filter = 'none'; }
+            else if (offset === 1) { card.style.transform = 'perspective(1100px) rotateX(16deg) translate3d(26px,22px,-45px) scale(0.91)'; card.style.opacity = '0.68'; card.style.zIndex = '30'; card.style.filter = 'brightness(0.78)'; }
+            else { card.style.transform = 'perspective(1100px) rotateX(-14deg) translate3d(-26px,-18px,-85px) scale(0.84)'; card.style.opacity = '0'; card.style.zIndex = '10'; card.style.filter = 'none'; }
           }
         });
 
@@ -1035,10 +1035,17 @@
         $('heroDots').querySelectorAll('[data-dot]').forEach(function (b) {
           b.addEventListener('click', function () {
             state.heroIdx = Number(b.dataset.dot);
+            pickRandomAnimMode();
             renderHero();
             resetHeroTimer();
           });
         });
+      }
+
+      var ANIM_MODES = ['deck', 'fan', 'flip', 'zoom', 'wave'];
+      function pickRandomAnimMode() {
+        var choices = ANIM_MODES.filter(function (m) { return m !== state.animMode; });
+        state.animMode = choices[Math.floor(Math.random() * choices.length)];
       }
 
       function setupTouchSwipe() {
@@ -1051,6 +1058,7 @@
           var dx = e.changedTouches[0].clientX - startX;
           if (Math.abs(dx) > 40) {
             state.heroIdx = (state.heroIdx + (dx < 0 ? 1 : -1) + SLIDE_ORDER.length) % SLIDE_ORDER.length;
+            pickRandomAnimMode();
             renderHero();
             resetHeroTimer();
           }
@@ -1059,16 +1067,12 @@
 
       function resetHeroTimer() {
         clearInterval(state.autoTimer);
-        $('autoIcon').className = state.autoHero ? 'bi bi-pause-fill' : 'bi bi-play-fill';
-        $('autoText').textContent = state.autoHero ? 'Auto' : 'Manual';
-        $('btnAutoHero').classList.toggle('active', state.autoHero);
-        if (state.autoHero) {
-          state.autoTimer = setInterval(function () {
-            if (state.tab !== 'home') return;
-            state.heroIdx = (state.heroIdx + 1) % SLIDE_ORDER.length;
-            renderHero();
-          }, 3800);
-        }
+        state.autoTimer = setInterval(function () {
+          if (state.tab !== 'home') return;
+          state.heroIdx = (state.heroIdx + 1) % SLIDE_ORDER.length;
+          pickRandomAnimMode();
+          renderHero();
+        }, 3800);
       }
 
       /* ==================================================================
@@ -1231,14 +1235,52 @@
         bindRecordEvents(listEl);
       }
 
+      var forceTryLiveMap = {};
+      var userVisualFallbackMap = {};
+      try {
+        userVisualFallbackMap = JSON.parse(localStorage.getItem('mia_pwa_app_visual_map') || '{}');
+      } catch (e) { userVisualFallbackMap = {}; }
+
+      function buildAppVisualMockup(a, url, isBlockedByServer) {
+        var clr = esc(a.warna || '#F0027F');
+        var icn = esc(a.ikon || 'bi-grid-fill');
+        return '<div class="app-live-box" style="background:radial-gradient(circle at 80% 20%, ' + clr + '55, #0B1120 75%);display:flex;flex-direction:column;justify-content:space-between;padding:16px;position:relative;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+            '<span style="font-size:0.68rem;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.14);color:#F8FAFC;">' + esc(a.kategori || 'Web App MIA') + '</span>' +
+            '<button type="button" data-try-live="' + esc(a.id) + '" style="border:1px solid rgba(255,255,255,0.22);background:rgba(15,23,42,0.72);color:#E2E8F0;font-size:0.68rem;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;">Cuba Live</button>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:14px;margin:8px 0;">' +
+            '<div style="width:58px;height:58px;border-radius:18px;background:' + clr + ';display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#FFFFFF;box-shadow:0 12px 26px rgba(0,0,0,0.45);flex-shrink:0;"><i class="bi ' + icn + '"></i></div>' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="font-size:1.04rem;font-weight:800;color:#FFFFFF;line-height:1.2;">' + esc(a.nama) + '</div>' +
+              '<div style="font-size:0.72rem;color:rgba(248,250,252,0.78);margin-top:4px;">' + (isBlockedByServer ? 'Pratonton iframe dihadkan oleh tetapan app ini' : 'Mod kad visual aktif') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;opacity:0.75;">' +
+            '<div style="height:26px;border-radius:8px;background:rgba(255,255,255,0.14);"></div>' +
+            '<div style="height:26px;border-radius:8px;background:rgba(255,255,255,0.09);"></div>' +
+            '<div style="height:26px;border-radius:8px;background:rgba(255,255,255,0.09);"></div>' +
+          '</div>' +
+        '</div>';
+      }
+
       function renderApps() {
         var visible = state.apps.filter(function (a) { return a.aktif !== false; });
         var feed = $('mobileAppsFeed');
         feed.innerHTML = visible.map(function (a) {
           var url = safeUrl(a.url);
-          var previewHtml = (state.liveApps && url)
-            ? '<div class="app-live-box"><iframe class="app-live-iframe" src="' + esc(url) + '" loading="lazy" title="' + esc(a.nama) + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>'
-            : '';
+          var previewHtml = '';
+          if (state.liveApps && url) {
+            var isBlocked = (a.previewStatus === 'blocked' && !forceTryLiveMap[a.id]) || !!userVisualFallbackMap[a.id];
+            if (isBlocked) {
+              previewHtml = buildAppVisualMockup(a, url, a.previewStatus === 'blocked');
+            } else {
+              previewHtml = '<div class="app-live-box" style="background:radial-gradient(circle at 75% 20%, ' + esc(a.warna || '#F0027F') + '40, #0F172A 78%);">' +
+                '<iframe class="app-live-iframe" src="' + esc(url) + '" loading="lazy" title="' + esc(a.nama) + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>' +
+                '<button type="button" data-use-visual="' + esc(a.id) + '" style="position:absolute;bottom:8px;right:8px;z-index:5;border:1px solid rgba(255,255,255,0.25);background:rgba(15,23,42,0.82);color:#F8FAFC;font-size:0.65rem;font-weight:600;padding:3px 9px;border-radius:999px;cursor:pointer;">Kad Visual</button>' +
+              '</div>';
+            }
+          }
           return '<div class="app-story-card">' +
             previewHtml +
             '<div style="padding:12px;display:flex;flex-direction:column;gap:8px;">' +
@@ -1259,6 +1301,26 @@
             '</div>' +
           '</div>';
         }).join('');
+
+        feed.querySelectorAll('[data-try-live]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = b.dataset.tryLive;
+            forceTryLiveMap[id] = true;
+            delete userVisualFallbackMap[id];
+            localStorage.setItem('mia_pwa_app_visual_map', JSON.stringify(userVisualFallbackMap));
+            renderApps();
+          });
+        });
+
+        feed.querySelectorAll('[data-use-visual]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = b.dataset.useVisual;
+            userVisualFallbackMap[id] = true;
+            delete forceTryLiveMap[id];
+            localStorage.setItem('mia_pwa_app_visual_map', JSON.stringify(userVisualFallbackMap));
+            renderApps();
+          });
+        });
 
         feed.querySelectorAll('[data-focus-app]').forEach(function (b) {
           b.addEventListener('click', function () {
@@ -1411,22 +1473,6 @@
         });
         document.querySelectorAll('[data-go-tab]').forEach(function (b) {
           b.addEventListener('click', function () { switchTab(b.dataset.goTab); });
-        });
-
-        document.querySelectorAll('[data-anim]').forEach(function (b) {
-          b.classList.toggle('active', b.dataset.anim === state.animMode);
-          b.addEventListener('click', function () {
-            state.animMode = b.dataset.anim;
-            localStorage.setItem('mia_pwa_anim', state.animMode);
-            document.querySelectorAll('[data-anim]').forEach(function (x) { x.classList.toggle('active', x === b); });
-            renderHero();
-          });
-        });
-
-        $('btnAutoHero').addEventListener('click', function () {
-          state.autoHero = !state.autoHero;
-          localStorage.setItem('mia_pwa_auto', state.autoHero ? 'true' : 'false');
-          resetHeroTimer();
         });
 
         setupTouchSwipe();
